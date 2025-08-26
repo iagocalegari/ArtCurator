@@ -62,19 +62,42 @@ function createImagePreview(src, input) {
         existingPreview.remove();
     }
     
-    // Create new preview
+    // Create new preview using safe DOM methods
     const previewContainer = document.createElement('div');
     previewContainer.className = 'image-preview mt-3';
-    previewContainer.innerHTML = `
-        <div class="position-relative d-inline-block">
-            <img src="${src}" class="img-fluid rounded border" style="max-height: 200px;">
-            <button type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0 m-1" 
-                    onclick="removeImagePreview(this)" title="Remove image">
-                <i data-feather="x"></i>
-            </button>
-        </div>
-        <small class="text-muted d-block mt-1">Preview - this image will be uploaded when you save</small>
-    `;
+    
+    // Create wrapper div
+    const wrapper = document.createElement('div');
+    wrapper.className = 'position-relative d-inline-block';
+    
+    // Create image element
+    const img = document.createElement('img');
+    img.src = src;
+    img.className = 'img-fluid rounded border';
+    img.style.maxHeight = '200px';
+    
+    // Create close button
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn btn-sm btn-danger position-absolute top-0 end-0 m-1';
+    button.title = 'Remove image';
+    button.onclick = function() { removeImagePreview(this); };
+    
+    // Create feather icon
+    const icon = document.createElement('i');
+    icon.setAttribute('data-feather', 'x');
+    button.appendChild(icon);
+    
+    // Create help text
+    const helpText = document.createElement('small');
+    helpText.className = 'text-muted d-block mt-1';
+    helpText.textContent = 'Preview - this image will be uploaded when you save';
+    
+    // Assemble the elements
+    wrapper.appendChild(img);
+    wrapper.appendChild(button);
+    previewContainer.appendChild(wrapper);
+    previewContainer.appendChild(helpText);
     
     // Insert after the file input
     input.parentNode.appendChild(previewContainer);
@@ -238,8 +261,11 @@ function initializeSearchEnhancements() {
     });
     
     // Clear all filters button
-    const clearButtons = document.querySelectorAll('a[href*="clear"], .btn:contains("Clear")');
-    clearButtons.forEach(button => {
+    const clearButtons = document.querySelectorAll('a[href*="clear"], .btn');
+    const filteredClearButtons = Array.from(clearButtons).filter(btn => 
+        btn.textContent.includes('Clear') || btn.getAttribute('href')?.includes('clear')
+    );
+    filteredClearButtons.forEach(button => {
         button.addEventListener('click', function(e) {
             // Clear form fields
             const form = this.closest('form');
@@ -388,7 +414,10 @@ function initializeFilterPersistence() {
     });
     
     // Clear saved filters when clear button is clicked
-    const clearButton = filterForm.querySelector('a[href*="clear"], .btn:contains("Clear")');
+    const allButtons = filterForm.querySelectorAll('a[href*="clear"], .btn');
+    const clearButton = Array.from(allButtons).find(btn => 
+        btn.textContent.includes('Clear') || btn.getAttribute('href')?.includes('clear')
+    );
     if (clearButton) {
         clearButton.addEventListener('click', function() {
             localStorage.removeItem(storageKey);
@@ -405,10 +434,16 @@ function showAlert(message, type = 'info') {
     
     const alert = document.createElement('div');
     alert.className = `alert alert-${type} alert-dismissible fade show`;
-    alert.innerHTML = `
-        ${message}
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    `;
+    
+    // Create close button safely
+    const closeButton = document.createElement('button');
+    closeButton.type = 'button';
+    closeButton.className = 'btn-close';
+    closeButton.setAttribute('data-bs-dismiss', 'alert');
+    
+    // Add message as text content to prevent XSS
+    alert.textContent = message;
+    alert.appendChild(closeButton);
     
     // Insert after navbar or at top of container
     const navbar = document.querySelector('.navbar');
