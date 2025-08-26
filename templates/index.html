@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Art Collection Manager{% endblock %}
+
+{% block content %}
+<div class="hero-section bg-gradient py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h1 class="display-4 fw-bold mb-3">Welcome to Your Art Collection</h1>
+                <p class="lead mb-4">Organize, curate, and explore your art collection with powerful tools for categorization and viewing.</p>
+                <div class="d-flex gap-3">
+                    <a href="{{ url_for('add_artwork') }}" class="btn btn-primary btn-lg">
+                        <i data-feather="plus" class="me-2"></i>Add New Artwork
+                    </a>
+                    <a href="{{ url_for('grid_view') }}" class="btn btn-outline-secondary btn-lg">
+                        <i data-feather="grid" class="me-2"></i>View Collection
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-4 text-center">
+                <div class="collection-stats">
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <div class="stat-card bg-primary bg-opacity-10 p-3 rounded">
+                                <h3 class="mb-1">{{ stats.total_artworks }}</h3>
+                                <small class="text-muted">Artworks</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="stat-card bg-success bg-opacity-10 p-3 rounded">
+                                <h3 class="mb-1">{{ stats.unique_artists }}</h3>
+                                <small class="text-muted">Artists</small>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="stat-card bg-info bg-opacity-10 p-3 rounded">
+                                <h3 class="mb-1">{{ stats.total_value | currency }}</h3>
+                                <small class="text-muted">Total Value</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if recent_artworks %}
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="h3 mb-0">Recently Added Artworks</h2>
+            <a href="{{ url_for('grid_view') }}" class="btn btn-outline-secondary">
+                View All <i data-feather="arrow-right" class="ms-1"></i>
+            </a>
+        </div>
+        
+        <div class="row g-4">
+            {% for artwork in recent_artworks %}
+            <div class="col-lg-4 col-md-6">
+                <div class="card artwork-card h-100">
+                    {% if artwork.image_filename %}
+                    <img src="{{ url_for('uploaded_file', filename=artwork.image_filename) }}" 
+                         class="card-img-top artwork-image" 
+                         alt="{{ artwork.title }}"
+                         style="height: 250px; object-fit: cover;">
+                    {% else %}
+                    <div class="placeholder-image d-flex align-items-center justify-content-center bg-secondary bg-opacity-25" 
+                         style="height: 250px;">
+                        <i data-feather="image" size="48" class="text-muted"></i>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="card-body">
+                        <h5 class="card-title">{{ artwork.title }}</h5>
+                        <p class="card-text text-muted mb-2">by {{ artwork.artist }}</p>
+                        
+                        <div class="artwork-meta">
+                            {% if artwork.year_created %}
+                                <small class="text-muted d-block">{{ artwork.year_created }}</small>
+                            {% endif %}
+                            {% if artwork.medium %}
+                                <small class="text-muted d-block">{{ artwork.medium }}</small>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="card-footer bg-transparent">
+                        <a href="{{ url_for('artwork_detail', id=artwork.id) }}" class="btn btn-sm btn-outline-primary">
+                            View Details <i data-feather="arrow-right" class="ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% else %}
+<section class="py-5">
+    <div class="container">
+        <div class="text-center py-5">
+            <i data-feather="image" size="64" class="text-muted mb-3"></i>
+            <h3 class="mb-3">Start Building Your Collection</h3>
+            <p class="text-muted mb-4">Add your first artwork to begin organizing and curating your collection.</p>
+            <a href="{{ url_for('add_artwork') }}" class="btn btn-primary">
+                <i data-feather="plus" class="me-2"></i>Add Your First Artwork
+            </a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<section class="py-5 bg-dark bg-opacity-25">
+    <div class="container">
+        <div class="row text-center g-4">
+            <div class="col-md-3">
+                <div class="feature-icon mb-3">
+                    <i data-feather="grid" size="32" class="text-primary"></i>
+                </div>
+                <h5>Multiple Views</h5>
+                <p class="text-muted small">Grid, list, timeline, and category-based viewing options</p>
+            </div>
+            <div class="col-md-3">
+                <div class="feature-icon mb-3">
+                    <i data-feather="search" size="32" class="text-primary"></i>
+                </div>
+                <h5>Advanced Search</h5>
+                <p class="text-muted small">Filter by artist, medium, style, period, and more</p>
+            </div>
+            <div class="col-md-3">
+                <div class="feature-icon mb-3">
+                    <i data-feather="tag" size="32" class="text-primary"></i>
+                </div>
+                <h5>Flexible Categorization</h5>
+                <p class="text-muted small">Organize by multiple criteria and custom tags</p>
+            </div>
+            <div class="col-md-3">
+                <div class="feature-icon mb-3">
+                    <i data-feather="bar-chart-2" size="32" class="text-primary"></i>
+                </div>
+                <h5>Collection Analytics</h5>
+                <p class="text-muted small">Track your collection's growth and value</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

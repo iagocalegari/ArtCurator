@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Art Collection Manager{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h2 mb-0">Collection Dashboard</h1>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('add_artwork') }}" class="btn btn-primary">
+                <i data-feather="plus" class="me-1"></i>Add Artwork
+            </a>
+            <a href="{{ url_for('export_collection') }}" target="_blank" class="btn btn-outline-secondary">
+                <i data-feather="download" class="me-1"></i>Export Data
+            </a>
+        </div>
+    </div>
+
+    <!-- Overview Stats -->
+    <div class="row g-4 mb-5">
+        <div class="col-lg-3 col-md-6">
+            <div class="card bg-primary bg-opacity-10 border-primary border-opacity-25">
+                <div class="card-body text-center">
+                    <i data-feather="image" size="32" class="text-primary mb-2"></i>
+                    <h3 class="mb-1">{{ stats.total_artworks }}</h3>
+                    <p class="text-muted mb-0">Total Artworks</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="card bg-success bg-opacity-10 border-success border-opacity-25">
+                <div class="card-body text-center">
+                    <i data-feather="users" size="32" class="text-success mb-2"></i>
+                    <h3 class="mb-1">{{ stats.unique_artists }}</h3>
+                    <p class="text-muted mb-0">Unique Artists</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="card bg-info bg-opacity-10 border-info border-opacity-25">
+                <div class="card-body text-center">
+                    <i data-feather="dollar-sign" size="32" class="text-info mb-2"></i>
+                    <h3 class="mb-1">{{ stats.total_value | currency }}</h3>
+                    <p class="text-muted mb-0">Total Value</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="card bg-warning bg-opacity-10 border-warning border-opacity-25">
+                <div class="card-body text-center">
+                    <i data-feather="calendar" size="32" class="text-warning mb-2"></i>
+                    <h3 class="mb-1">{{ medium_stats|length }}</h3>
+                    <p class="text-muted mb-0">Different Mediums</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Recent Artworks -->
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Recently Added Artworks</h5>
+                    <a href="{{ url_for('grid_view') }}" class="btn btn-sm btn-outline-secondary">View All</a>
+                </div>
+                <div class="card-body">
+                    {% if recent_artworks %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Title</th>
+                                        <th>Artist</th>
+                                        <th>Medium</th>
+                                        <th>Value</th>
+                                        <th>Added</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for artwork in recent_artworks %}
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                {% if artwork.image_filename %}
+                                                    <img src="{{ url_for('uploaded_file', filename=artwork.image_filename) }}" 
+                                                         class="rounded me-2" 
+                                                         style="width: 40px; height: 40px; object-fit: cover;"
+                                                         alt="{{ artwork.title }}">
+                                                {% else %}
+                                                    <div class="bg-secondary bg-opacity-25 rounded me-2 d-flex align-items-center justify-content-center"
+                                                         style="width: 40px; height: 40px;">
+                                                        <i data-feather="image" size="16" class="text-muted"></i>
+                                                    </div>
+                                                {% endif %}
+                                                <strong>{{ artwork.title }}</strong>
+                                            </div>
+                                        </td>
+                                        <td>{{ artwork.artist }}</td>
+                                        <td>
+                                            {% if artwork.medium %}
+                                                <span class="badge bg-secondary bg-opacity-50">{{ artwork.medium }}</span>
+                                            {% else %}
+                                                <span class="text-muted">-</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ artwork.estimated_value | currency }}</td>
+                                        <td class="text-muted">{{ artwork.created_at.strftime('%b %d, %Y') }}</td>
+                                        <td>
+                                            <a href="{{ url_for('artwork_detail', id=artwork.id) }}" 
+                                               class="btn btn-sm btn-outline-primary">View</a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i data-feather="image" size="48" class="text-muted mb-3"></i>
+                            <p class="text-muted">No artworks in your collection yet.</p>
+                            <a href="{{ url_for('add_artwork') }}" class="btn btn-primary">Add Your First Artwork</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Artists -->
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Top Artists</h5>
+                </div>
+                <div class="card-body">
+                    {% if top_artists %}
+                        {% for artist, count in top_artists %}
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <strong>{{ artist }}</strong>
+                                <small class="text-muted d-block">{{ count }} artwork{{ 's' if count != 1 else '' }}</small>
+                            </div>
+                            <span class="badge bg-primary">{{ count }}</span>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted text-center">No artist data available</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Analytics Charts -->
+    <div class="row g-4 mt-4">
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Artworks by Medium</h5>
+                </div>
+                <div class="card-body">
+                    {% if medium_stats %}
+                        {% for medium, count in medium_stats %}
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span>{{ medium }}</span>
+                                <span>{{ count }}</span>
+                            </div>
+                            <div class="progress" style="height: 8px;">
+                                <div class="progress-bar" 
+                                     style="width: {{ (count / stats.total_artworks * 100) if stats.total_artworks > 0 else 0 }}%">
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted text-center">No medium data available</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Artworks by Period</h5>
+                </div>
+                <div class="card-body">
+                    {% if period_stats %}
+                        {% for period, count in period_stats %}
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span>{{ period }}</span>
+                                <span>{{ count }}</span>
+                            </div>
+                            <div class="progress" style="height: 8px;">
+                                <div class="progress-bar bg-success" 
+                                     style="width: {{ (count / stats.total_artworks * 100) if stats.total_artworks > 0 else 0 }}%">
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted text-center">No period data available</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

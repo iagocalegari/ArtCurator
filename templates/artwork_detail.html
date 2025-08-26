@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+
+{% block title %}{{ artwork.title }} - Art Collection Manager{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="d-flex align-items-center">
+            <a href="{{ url_for('grid_view') }}" class="btn btn-outline-secondary me-3">
+                <i data-feather="arrow-left" class="me-1"></i>Back to Collection
+            </a>
+            <h1 class="h2 mb-0">{{ artwork.title }}</h1>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('edit_artwork', id=artwork.id) }}" class="btn btn-outline-primary">
+                <i data-feather="edit" class="me-1"></i>Edit
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Artwork Image -->
+        <div class="col-lg-6">
+            <div class="artwork-image-container">
+                {% if artwork.image_filename %}
+                    <img src="{{ url_for('uploaded_file', filename=artwork.image_filename) }}" 
+                         class="img-fluid rounded shadow artwork-detail-image" 
+                         alt="{{ artwork.title }}"
+                         style="width: 100%; max-height: 600px; object-fit: contain; background: var(--bs-body-bg);">
+                {% else %}
+                    <div class="placeholder-image d-flex align-items-center justify-content-center bg-secondary bg-opacity-25 rounded shadow" 
+                         style="width: 100%; height: 400px;">
+                        <div class="text-center">
+                            <i data-feather="image" size="64" class="text-muted mb-3"></i>
+                            <p class="text-muted">No image available</p>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Artwork Details -->
+        <div class="col-lg-6">
+            <div class="artwork-details">
+                <!-- Basic Information -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Basic Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label text-muted small">Artist</label>
+                                <p class="mb-0 fw-semibold">{{ artwork.artist }}</p>
+                            </div>
+                            {% if artwork.year_created %}
+                            <div class="col-6">
+                                <label class="form-label text-muted small">Year Created</label>
+                                <p class="mb-0">{{ artwork.year_created }}</p>
+                            </div>
+                            {% endif %}
+                            {% if artwork.medium %}
+                            <div class="col-6">
+                                <label class="form-label text-muted small">Medium</label>
+                                <p class="mb-0">
+                                    <span class="badge bg-secondary bg-opacity-50">{{ artwork.medium }}</span>
+                                </p>
+                            </div>
+                            {% endif %}
+                            {% if artwork.style %}
+                            <div class="col-6">
+                                <label class="form-label text-muted small">Style</label>
+                                <p class="mb-0">{{ artwork.style }}</p>
+                            </div>
+                            {% endif %}
+                            {% if artwork.period %}
+                            <div class="col-6">
+                                <label class="form-label text-muted small">Period</label>
+                                <p class="mb-0">{{ artwork.period }}</p>
+                            </div>
+                            {% endif %}
+                            {% if artwork.dimensions %}
+                            <div class="col-6">
+                                <label class="form-label text-muted small">Dimensions</label>
+                                <p class="mb-0">{{ artwork.dimensions }}</p>
+                            </div>
+                            {% endif %}
+                            {% if artwork.size_category %}
+                            <div class="col-6">
+                                <label class="form-label text-muted small">Size Category</label>
+                                <p class="mb-0">{{ artwork.size_category }}</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Financial Information -->
+                {% if artwork.estimated_value or artwork.acquisition_date or artwork.acquisition_method %}
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Financial & Acquisition</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            {% if artwork.estimated_value %}
+                            <div class="col-12">
+                                <label class="form-label text-muted small">Estimated Value</label>
+                                <p class="mb-0 fw-semibold text-success">{{ artwork.estimated_value | currency }}</p>
+                            </div>
+                            {% endif %}
+                            {% if artwork.acquisition_date %}
+                            <div class="col-6">
+                                <label class="form-label text-muted small">Acquisition Date</label>
+                                <p class="mb-0">{{ artwork.acquisition_date | date_format }}</p>
+                            </div>
+                            {% endif %}
+                            {% if artwork.acquisition_method %}
+                            <div class="col-6">
+                                <label class="form-label text-muted small">Acquisition Method</label>
+                                <p class="mb-0">{{ artwork.acquisition_method }}</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Collection Management -->
+                {% if artwork.location or artwork.condition %}
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Collection Management</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            {% if artwork.location %}
+                            <div class="col-6">
+                                <label class="form-label text-muted small">Location</label>
+                                <p class="mb-0">{{ artwork.location }}</p>
+                            </div>
+                            {% endif %}
+                            {% if artwork.condition %}
+                            <div class="col-6">
+                                <label class="form-label text-muted small">Condition</label>
+                                <p class="mb-0">
+                                    {% set condition_class = {
+                                        'Excellent': 'text-success',
+                                        'Very Good': 'text-success',
+                                        'Good': 'text-warning',
+                                        'Fair': 'text-warning',
+                                        'Poor': 'text-danger',
+                                        'Restoration Needed': 'text-danger'
+                                    } %}
+                                    <span class="{{ condition_class.get(artwork.condition, '') }}">
+                                        {{ artwork.condition }}
+                                    </span>
+                                </p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Tags -->
+                {% if artwork.tags %}
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Tags</h5>
+                    </div>
+                    <div class="card-body">
+                        {% for tag in artwork.tag_list %}
+                            <span class="badge bg-info bg-opacity-50 me-2 mb-2">{{ tag }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Metadata -->
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Metadata</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <label class="form-label text-muted small">Added to Collection</label>
+                                <p class="mb-0">{{ artwork.created_at.strftime('%B %d, %Y') }}</p>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label text-muted small">Last Updated</label>
+                                <p class="mb-0">{{ artwork.updated_at.strftime('%B %d, %Y') }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Description -->
+    {% if artwork.description %}
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Description</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-0">{{ artwork.description }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Provenance -->
+    {% if artwork.provenance %}
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Provenance & History</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-0">{{ artwork.provenance }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

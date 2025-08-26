@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+
+{% block title %}Grid View - Art Collection Manager{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h2 mb-0">Collection Grid View</h1>
+        <a href="{{ url_for('add_artwork') }}" class="btn btn-primary">
+            <i data-feather="plus" class="me-1"></i>Add Artwork
+        </a>
+    </div>
+
+    <!-- Search and Filter Form -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">Search</label>
+                    <input type="text" name="search_query" class="form-control" 
+                           value="{{ request.args.get('search_query', '') }}" 
+                           placeholder="Search title, artist, description...">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Artist</label>
+                    <input type="text" name="artist_filter" class="form-control" 
+                           value="{{ request.args.get('artist_filter', '') }}" 
+                           placeholder="Artist name">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Medium</label>
+                    <select name="medium_filter" class="form-select">
+                        <option value="">All Mediums</option>
+                        <option value="Oil on Canvas" {{ 'selected' if request.args.get('medium_filter') == 'Oil on Canvas' }}>Oil on Canvas</option>
+                        <option value="Acrylic on Canvas" {{ 'selected' if request.args.get('medium_filter') == 'Acrylic on Canvas' }}>Acrylic on Canvas</option>
+                        <option value="Watercolor" {{ 'selected' if request.args.get('medium_filter') == 'Watercolor' }}>Watercolor</option>
+                        <option value="Digital Art" {{ 'selected' if request.args.get('medium_filter') == 'Digital Art' }}>Digital Art</option>
+                        <option value="Photography" {{ 'selected' if request.args.get('medium_filter') == 'Photography' }}>Photography</option>
+                        <option value="Sculpture - Bronze" {{ 'selected' if request.args.get('medium_filter') == 'Sculpture - Bronze' }}>Sculpture - Bronze</option>
+                        <option value="Mixed Media" {{ 'selected' if request.args.get('medium_filter') == 'Mixed Media' }}>Mixed Media</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Style</label>
+                    <select name="style_filter" class="form-select">
+                        <option value="">All Styles</option>
+                        <option value="Abstract" {{ 'selected' if request.args.get('style_filter') == 'Abstract' }}>Abstract</option>
+                        <option value="Realism" {{ 'selected' if request.args.get('style_filter') == 'Realism' }}>Realism</option>
+                        <option value="Impressionism" {{ 'selected' if request.args.get('style_filter') == 'Impressionism' }}>Impressionism</option>
+                        <option value="Contemporary" {{ 'selected' if request.args.get('style_filter') == 'Contemporary' }}>Contemporary</option>
+                        <option value="Modern" {{ 'selected' if request.args.get('style_filter') == 'Modern' }}>Modern</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Sort By</label>
+                    <select name="sort_by" class="form-select">
+                        <option value="title" {{ 'selected' if request.args.get('sort_by') == 'title' }}>Title</option>
+                        <option value="artist" {{ 'selected' if request.args.get('sort_by') == 'artist' }}>Artist</option>
+                        <option value="year_created" {{ 'selected' if request.args.get('sort_by') == 'year_created' }}>Year</option>
+                        <option value="estimated_value" {{ 'selected' if request.args.get('sort_by') == 'estimated_value' }}>Value</option>
+                        <option value="created_at" {{ 'selected' if request.args.get('sort_by') == 'created_at' }}>Date Added</option>
+                    </select>
+                </div>
+                <div class="col-md-1">
+                    <label class="form-label">Order</label>
+                    <select name="sort_order" class="form-select">
+                        <option value="asc" {{ 'selected' if request.args.get('sort_order') == 'asc' }}>Asc</option>
+                        <option value="desc" {{ 'selected' if request.args.get('sort_order') == 'desc' }}>Desc</option>
+                    </select>
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary">
+                        <i data-feather="search" class="me-1"></i>Apply Filters
+                    </button>
+                    <a href="{{ url_for('grid_view') }}" class="btn btn-outline-secondary ms-2">
+                        <i data-feather="x" class="me-1"></i>Clear
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Results Count -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <p class="text-muted mb-0">
+            Showing {{ artworks|length }} artwork{{ 's' if artworks|length != 1 else '' }}
+        </p>
+        <div class="btn-group btn-group-sm" role="group">
+            <a href="{{ url_for('grid_view') }}" class="btn btn-primary">Grid</a>
+            <a href="{{ url_for('list_view') }}" class="btn btn-outline-secondary">List</a>
+            <a href="{{ url_for('timeline_view') }}" class="btn btn-outline-secondary">Timeline</a>
+            <a href="{{ url_for('category_view') }}" class="btn btn-outline-secondary">Categories</a>
+        </div>
+    </div>
+
+    <!-- Artwork Grid -->
+    {% if artworks %}
+        <div class="row g-4">
+            {% for artwork in artworks %}
+            <div class="col-lg-3 col-md-4 col-sm-6">
+                <div class="card artwork-card h-100">
+                    <div class="artwork-image-container">
+                        {% if artwork.image_filename %}
+                            <img src="{{ url_for('uploaded_file', filename=artwork.image_filename) }}" 
+                                 class="card-img-top artwork-image" 
+                                 alt="{{ artwork.title }}"
+                                 style="height: 250px; object-fit: cover;">
+                        {% else %}
+                            <div class="placeholder-image d-flex align-items-center justify-content-center bg-secondary bg-opacity-25" 
+                                 style="height: 250px;">
+                                <i data-feather="image" size="48" class="text-muted"></i>
+                            </div>
+                        {% endif %}
+                        
+                        <!-- Overlay with quick actions -->
+                        <div class="artwork-overlay">
+                            <div class="overlay-actions">
+                                <a href="{{ url_for('artwork_detail', id=artwork.id) }}" 
+                                   class="btn btn-sm btn-light me-1" title="View Details">
+                                    <i data-feather="eye"></i>
+                                </a>
+                                <a href="{{ url_for('edit_artwork', id=artwork.id) }}" 
+                                   class="btn btn-sm btn-light" title="Edit">
+                                    <i data-feather="edit"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card-body p-3">
+                        <h6 class="card-title mb-1">{{ artwork.title }}</h6>
+                        <p class="card-text text-muted small mb-2">by {{ artwork.artist }}</p>
+                        
+                        <div class="artwork-meta">
+                            {% if artwork.year_created %}
+                                <small class="text-muted d-block">{{ artwork.year_created }}</small>
+                            {% endif %}
+                            {% if artwork.medium %}
+                                <span class="badge bg-secondary bg-opacity-50 small">{{ artwork.medium }}</span>
+                            {% endif %}
+                            {% if artwork.estimated_value %}
+                                <small class="text-success d-block mt-1">{{ artwork.estimated_value | currency }}</small>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="card-footer bg-transparent border-0 pt-0">
+                        <a href="{{ url_for('artwork_detail', id=artwork.id) }}" 
+                           class="btn btn-sm btn-outline-primary w-100">
+                            View Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-5">
+            <i data-feather="search" size="64" class="text-muted mb-3"></i>
+            <h3 class="mb-3">No artworks found</h3>
+            <p class="text-muted mb-4">
+                {% if request.args %}
+                    Try adjusting your filters or search terms.
+                {% else %}
+                    Start building your collection by adding your first artwork.
+                {% endif %}
+            </p>
+            {% if request.args %}
+                <a href="{{ url_for('grid_view') }}" class="btn btn-outline-secondary me-2">Clear Filters</a>
+            {% endif %}
+            <a href="{{ url_for('add_artwork') }}" class="btn btn-primary">Add Artwork</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

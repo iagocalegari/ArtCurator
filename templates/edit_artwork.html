@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block title %}Edit {{ artwork.title }} - Art Collection Manager{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="d-flex align-items-center mb-4">
+                <a href="{{ url_for('artwork_detail', id=artwork.id) }}" class="btn btn-outline-secondary me-3">
+                    <i data-feather="arrow-left" class="me-1"></i>Back to Artwork
+                </a>
+                <h1 class="h2 mb-0">Edit Artwork</h1>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <form method="POST" enctype="multipart/form-data">
+                        {{ form.hidden_tag() }}
+
+                        <!-- Current Image Preview -->
+                        {% if artwork.image_filename %}
+                        <div class="mb-4">
+                            <label class="form-label">Current Image</label>
+                            <div class="current-image-preview">
+                                <img src="{{ url_for('uploaded_file', filename=artwork.image_filename) }}" 
+                                     class="img-fluid rounded border" 
+                                     style="max-height: 300px;"
+                                     alt="{{ artwork.title }}">
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Image Upload -->
+                        <div class="mb-4">
+                            <label for="{{ form.image.id }}" class="form-label">
+                                <i data-feather="camera" class="me-1"></i>
+                                {% if artwork.image_filename %}Replace Image{% else %}Add Image{% endif %}
+                            </label>
+                            {{ form.image(class="form-control") }}
+                            <div class="form-text">
+                                {% if artwork.image_filename %}
+                                    Leave empty to keep the current image. Upload a new file to replace it.
+                                {% else %}
+                                    Upload an image of the artwork (JPG, PNG, GIF - max 16MB)
+                                {% endif %}
+                            </div>
+                            {% if form.image.errors %}
+                                <div class="text-danger small">
+                                    {% for error in form.image.errors %}
+                                        <div>{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Basic Information -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-8">
+                                <label for="{{ form.title.id }}" class="form-label">Title *</label>
+                                {{ form.title(class="form-control" + (" is-invalid" if form.title.errors else "")) }}
+                                {% if form.title.errors %}
+                                    <div class="invalid-feedback">
+                                        {% for error in form.title.errors %}{{ error }}{% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-4">
+                                <label for="{{ form.year_created.id }}" class="form-label">Year Created</label>
+                                {{ form.year_created(class="form-control" + (" is-invalid" if form.year_created.errors else "")) }}
+                                {% if form.year_created.errors %}
+                                    <div class="invalid-feedback">
+                                        {% for error in form.year_created.errors %}{{ error }}{% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label for="{{ form.artist.id }}" class="form-label">Artist *</label>
+                                {{ form.artist(class="form-control" + (" is-invalid" if form.artist.errors else "")) }}
+                                {% if form.artist.errors %}
+                                    <div class="invalid-feedback">
+                                        {% for error in form.artist.errors %}{{ error }}{% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.medium.id }}" class="form-label">Medium</label>
+                                {{ form.medium(class="form-select") }}
+                            </div>
+                        </div>
+
+                        <!-- Categorization -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-4">
+                                <label for="{{ form.style.id }}" class="form-label">Style</label>
+                                {{ form.style(class="form-select") }}
+                            </div>
+                            <div class="col-md-4">
+                                <label for="{{ form.period.id }}" class="form-label">Period</label>
+                                {{ form.period(class="form-select") }}
+                            </div>
+                            <div class="col-md-4">
+                                <label for="{{ form.size_category.id }}" class="form-label">Size Category</label>
+                                {{ form.size_category(class="form-select") }}
+                            </div>
+                        </div>
+
+                        <!-- Physical Details -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label for="{{ form.dimensions.id }}" class="form-label">Dimensions</label>
+                                {{ form.dimensions(class="form-control", placeholder="e.g., 24x36 inches") }}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.estimated_value.id }}" class="form-label">Estimated Value ($)</label>
+                                {{ form.estimated_value(class="form-control" + (" is-invalid" if form.estimated_value.errors else ""), placeholder="0.00") }}
+                                {% if form.estimated_value.errors %}
+                                    <div class="invalid-feedback">
+                                        {% for error in form.estimated_value.errors %}{{ error }}{% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-4">
+                            <label for="{{ form.description.id }}" class="form-label">Description</label>
+                            {{ form.description(class="form-control", rows="4", placeholder="Describe the artwork, its significance, or any notable features...") }}
+                        </div>
+
+                        <!-- Collection Management -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label for="{{ form.location.id }}" class="form-label">Location/Storage</label>
+                                {{ form.location(class="form-control", placeholder="Where is this artwork stored or displayed?") }}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.condition.id }}" class="form-label">Condition</label>
+                                {{ form.condition(class="form-select") }}
+                            </div>
+                        </div>
+
+                        <!-- Acquisition Details -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label for="{{ form.acquisition_date.id }}" class="form-label">Acquisition Date</label>
+                                {{ form.acquisition_date(class="form-control") }}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.acquisition_method.id }}" class="form-label">Acquisition Method</label>
+                                {{ form.acquisition_method(class="form-select") }}
+                            </div>
+                        </div>
+
+                        <!-- Provenance -->
+                        <div class="mb-4">
+                            <label for="{{ form.provenance.id }}" class="form-label">Provenance/History</label>
+                            {{ form.provenance(class="form-control", rows="3", placeholder="History of ownership, exhibitions, publications, etc.") }}
+                        </div>
+
+                        <!-- Tags -->
+                        <div class="mb-4">
+                            <label for="{{ form.tags.id }}" class="form-label">Tags</label>
+                            {{ form.tags(class="form-control", placeholder="landscape, oil painting, gift, family collection") }}
+                            <div class="form-text">Separate multiple tags with commas</div>
+                        </div>
+
+                        <!-- Submit Buttons -->
+                        <div class="d-flex gap-3">
+                            <button type="submit" class="btn btn-primary">
+                                <i data-feather="save" class="me-1"></i>Save Changes
+                            </button>
+                            <a href="{{ url_for('artwork_detail', id=artwork.id) }}" class="btn btn-secondary">Cancel</a>
+                            <button type="button" class="btn btn-outline-danger ms-auto" 
+                                    onclick="if(confirm('Are you sure you want to delete this artwork? This action cannot be undone.')) { document.getElementById('deleteForm').submit(); }">
+                                <i data-feather="trash-2" class="me-1"></i>Delete Artwork
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Hidden delete form -->
+                    <form id="deleteForm" method="POST" action="{{ url_for('delete_artwork', id=artwork.id) }}" style="display: none;">
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

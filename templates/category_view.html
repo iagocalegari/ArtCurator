@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block title %}Category View - Art Collection Manager{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h2 mb-0">Collection by Categories</h1>
+        <a href="{{ url_for('add_artwork') }}" class="btn btn-primary">
+            <i data-feather="plus" class="me-1"></i>Add Artwork
+        </a>
+    </div>
+
+    <!-- View Switcher -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <p class="text-muted mb-0">Browse your collection organized by different categories</p>
+        <div class="btn-group btn-group-sm" role="group">
+            <a href="{{ url_for('grid_view') }}" class="btn btn-outline-secondary">Grid</a>
+            <a href="{{ url_for('list_view') }}" class="btn btn-outline-secondary">List</a>
+            <a href="{{ url_for('timeline_view') }}" class="btn btn-outline-secondary">Timeline</a>
+            <a href="{{ url_for('category_view') }}" class="btn btn-primary">Categories</a>
+        </div>
+    </div>
+
+    <!-- Category Tabs -->
+    <ul class="nav nav-tabs mb-4" id="categoryTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <a class="nav-link {{ 'active' if current_category == 'artist' else '' }}" 
+               href="{{ url_for('category_view', category='artist') }}">
+                <i data-feather="user" class="me-1"></i>By Artist
+            </a>
+        </li>
+        <li class="nav-item" role="presentation">
+            <a class="nav-link {{ 'active' if current_category == 'medium' else '' }}" 
+               href="{{ url_for('category_view', category='medium') }}">
+                <i data-feather="layers" class="me-1"></i>By Medium
+            </a>
+        </li>
+        <li class="nav-item" role="presentation">
+            <a class="nav-link {{ 'active' if current_category == 'style' else '' }}" 
+               href="{{ url_for('category_view', category='style') }}">
+                <i data-feather="palette" class="me-1"></i>By Style
+            </a>
+        </li>
+        <li class="nav-item" role="presentation">
+            <a class="nav-link {{ 'active' if current_category == 'period' else '' }}" 
+               href="{{ url_for('category_view', category='period') }}">
+                <i data-feather="calendar" class="me-1"></i>By Period
+            </a>
+        </li>
+    </ul>
+
+    <!-- Category Content -->
+    {% if grouped_artworks %}
+        {% for category_name, artworks in grouped_artworks.items() %}
+        <div class="category-section mb-5">
+            <div class="category-header d-flex justify-content-between align-items-center mb-3">
+                <h3 class="h4 mb-0">{{ category_name }}</h3>
+                <span class="badge bg-primary">{{ artworks|length }} artwork{{ 's' if artworks|length != 1 else '' }}</span>
+            </div>
+            
+            <div class="row g-3">
+                {% for artwork in artworks %}
+                <div class="col-lg-2 col-md-3 col-sm-4 col-6">
+                    <div class="card artwork-card h-100">
+                        <div class="artwork-image-container">
+                            {% if artwork.image_filename %}
+                                <img src="{{ url_for('uploaded_file', filename=artwork.image_filename) }}" 
+                                     class="card-img-top artwork-image" 
+                                     alt="{{ artwork.title }}"
+                                     style="height: 150px; object-fit: cover;">
+                            {% else %}
+                                <div class="placeholder-image d-flex align-items-center justify-content-center bg-secondary bg-opacity-25" 
+                                     style="height: 150px;">
+                                    <i data-feather="image" size="32" class="text-muted"></i>
+                                </div>
+                            {% endif %}
+                            
+                            <!-- Overlay with quick actions -->
+                            <div class="artwork-overlay">
+                                <div class="overlay-actions">
+                                    <a href="{{ url_for('artwork_detail', id=artwork.id) }}" 
+                                       class="btn btn-sm btn-light me-1" title="View Details">
+                                        <i data-feather="eye"></i>
+                                    </a>
+                                    <a href="{{ url_for('edit_artwork', id=artwork.id) }}" 
+                                       class="btn btn-sm btn-light" title="Edit">
+                                        <i data-feather="edit"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card-body p-2">
+                            <h6 class="card-title small mb-1">{{ artwork.title }}</h6>
+                            <p class="card-text text-muted small mb-1">{{ artwork.artist }}</p>
+                            {% if artwork.year_created %}
+                                <small class="text-muted">{{ artwork.year_created }}</small>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="card-footer bg-transparent border-0 p-2 pt-0">
+                            <a href="{{ url_for('artwork_detail', id=artwork.id) }}" 
+                               class="btn btn-sm btn-outline-primary w-100 small">
+                                View
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            {% if not loop.last %}
+                <hr class="my-4">
+            {% endif %}
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="text-center py-5">
+            <i data-feather="folder" size="64" class="text-muted mb-3"></i>
+            <h3 class="mb-3">No categories available</h3>
+            <p class="text-muted mb-4">
+                Add artworks with category information to organize your collection.
+            </p>
+            <a href="{{ url_for('add_artwork') }}" class="btn btn-primary">Add Artwork</a>
+        </div>
+    {% endif %}
+
+    <!-- Category Summary -->
+    {% if grouped_artworks %}
+    <div class="category-summary mt-5 p-4 bg-dark bg-opacity-25 rounded">
+        <h5 class="mb-3">
+            {{ current_category|title }} Summary
+            <small class="text-muted">({{ grouped_artworks|length }} categories)</small>
+        </h5>
+        <div class="row g-3">
+            {% for category_name, artworks in grouped_artworks.items() %}
+            <div class="col-md-3 col-sm-4 col-6">
+                <div class="text-center">
+                    <div class="h6 mb-1 text-primary">{{ artworks|length }}</div>
+                    <small class="text-muted">{{ category_name }}</small>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
